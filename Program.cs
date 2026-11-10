@@ -23,6 +23,10 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
 
 builder.Services.AddScoped<IMakaleService, MakaleService>();
+builder.Services.AddScoped<IKonuService, KonuService>();
+builder.Services.AddScoped<ITerimService, TerimService>();
+builder.Services.AddScoped<IEtiketService, EtiketService>();
+builder.Services.AddScoped<IYazarService, YazarService>();
 
 var app = builder.Build();
 

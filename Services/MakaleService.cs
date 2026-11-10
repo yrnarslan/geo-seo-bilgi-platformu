@@ -12,7 +12,7 @@ public class MakaleService(AppDbContext db) : IMakaleService
     private static int OkumaSuresi(int uzunluk) => Math.Max(1, (int)Math.Ceiling(uzunluk / 1200.0));
 
     public async Task<SayfaliSonuc<MakaleListeDto>> ListeleAsync(
-        int sayfa, int sayfaBoyutu, string? konuSlug, string? etiketSlug, string? yazarSlug)
+        int sayfa, int sayfaBoyutu, string? konuSlug, string? etiketSlug, string? yazarSlug, string? terimSlug)
     {
         var sorgu = db.Makales.AsNoTracking().Where(m => m.Durum == Yayinda);
 
@@ -22,6 +22,8 @@ public class MakaleService(AppDbContext db) : IMakaleService
             sorgu = sorgu.Where(m => m.Etikets.Any(e => e.Slug == etiketSlug));
         if (!string.IsNullOrWhiteSpace(yazarSlug))
             sorgu = sorgu.Where(m => m.Yazar.Slug == yazarSlug);
+        if (!string.IsNullOrWhiteSpace(terimSlug))
+            sorgu = sorgu.Where(m => m.Terims.Any(t => t.Slug == terimSlug));
 
         var toplam = await sorgu.CountAsync();
 

@@ -142,3 +142,4 @@ C:\Users\msı\BilgiPlatformu.Api\obj\Debug\net8.0\refint\BilgiPlatformu.Api.dll
 C:\Users\msı\BilgiPlatformu.Api\obj\Debug\net8.0\BilgiPlatformu.Api.pdb
 C:\Users\msı\BilgiPlatformu.Api\obj\Debug\net8.0\BilgiPlatformu.Api.genruntimeconfig.cache
 C:\Users\msı\BilgiPlatformu.Api\obj\Debug\net8.0\ref\BilgiPlatformu.Api.dll
+C:\Users\msı\BilgiPlatformu.Api\obj\Debug\net8.0\BilgiPlatformu.Api.sourcelink.json
