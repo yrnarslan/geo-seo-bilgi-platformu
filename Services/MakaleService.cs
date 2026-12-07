@@ -8,9 +8,6 @@ public class MakaleService(AppDbContext db) : IMakaleService
 {
     private const string Yayinda = "yayinda";
 
-    // Yaklaşık okuma süresi: dakikada ~1200 karakter
-    private static int OkumaSuresi(int uzunluk) => Math.Max(1, (int)Math.Ceiling(uzunluk / 1200.0));
-
     public async Task<SayfaliSonuc<MakaleListeDto>> ListeleAsync(
         int sayfa, int sayfaBoyutu, string? konuSlug, string? etiketSlug, string? yazarSlug, string? terimSlug)
     {
@@ -43,7 +40,7 @@ public class MakaleService(AppDbContext db) : IMakaleService
         var ogeler = satirlar
             .Select(s => new MakaleListeDto(
                 s.Baslik, s.Slug, s.Ozet, s.YayinTarihi,
-                OkumaSuresi(s.Uzunluk), s.Yazar, s.Konu))
+                OkumaSuresiHesaplayici.Hesapla(s.Uzunluk), s.Yazar, s.Konu))
             .ToList();
 
         return new SayfaliSonuc<MakaleListeDto>(ogeler, sayfa, sayfaBoyutu, toplam);
@@ -74,7 +71,7 @@ public class MakaleService(AppDbContext db) : IMakaleService
 
         return new MakaleDetayDto(
             m.Baslik, m.Slug, m.Ozet, m.Icerik, m.KapakGorseli,
-            m.YayinTarihi, m.GuncellemeTarihi, OkumaSuresi(m.Icerik.Length),
+            m.YayinTarihi, m.GuncellemeTarihi, OkumaSuresiHesaplayici.Hesapla(m.Icerik.Length),
             m.SeoBaslik, m.SeoAciklama, m.Yazar, m.Konu,
             m.Sss, m.Kodlar, m.Terimler, m.Etiketler);
     }
