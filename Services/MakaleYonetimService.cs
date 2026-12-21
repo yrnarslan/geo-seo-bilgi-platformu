@@ -19,18 +19,35 @@ public class MakaleYonetimService : IMakaleYonetimService
 
     // Yönetim listesi: taslaklar dahil tüm makaleler
     public async Task<SayfaliSonuc<MakaleYonetimListeDto>> ListeleAsync(
-        int sayfa, int sayfaBoyutu, string? q, string? durum)
+        int sayfa, int sayfaBoyutu, string? q, string? durum,
+        DateTime? guncellemeBaslangic, DateTime? guncellemeBitis)
     {
         var sorgu = _context.Makales.AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(q))
         {
             var aranan = q.Trim();
-            sorgu = sorgu.Where(m => m.Baslik.Contains(aranan));
+            sorgu = sorgu.Where(m =>
+                m.Baslik.Contains(aranan) ||
+                m.Yazar.ProfilAdi.Contains(aranan) ||
+                m.Konu.Ad.Contains(aranan));
         }
 
         if (durum is "taslak" or Yayinda)
             sorgu = sorgu.Where(m => m.Durum == durum);
+
+        if (guncellemeBaslangic.HasValue)
+        {
+            var baslangic = guncellemeBaslangic.Value.Date;
+            sorgu = sorgu.Where(m => m.GuncellemeTarihi >= baslangic);
+        }
+
+        if (guncellemeBitis.HasValue)
+        {
+            // Bitiş günü dahil olsun: ertesi günün başlangıcından küçük
+            var bitis = guncellemeBitis.Value.Date.AddDays(1);
+            sorgu = sorgu.Where(m => m.GuncellemeTarihi < bitis);
+        }
 
         var toplam = await sorgu.CountAsync();
 

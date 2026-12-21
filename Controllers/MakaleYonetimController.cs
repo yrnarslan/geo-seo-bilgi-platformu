@@ -13,11 +13,14 @@ public class MakaleYonetimController(IMakaleYonetimService servis) : ControllerB
     [HttpGet]
     public async Task<ActionResult<SayfaliSonuc<MakaleYonetimListeDto>>> Liste(
         [FromQuery] int sayfa = 1, [FromQuery] int sayfaBoyutu = 10,
-        [FromQuery] string? q = null, [FromQuery] string? durum = null)
+        [FromQuery] string? q = null, [FromQuery] string? durum = null,
+        [FromQuery] DateTime? guncellemeBaslangic = null,
+        [FromQuery] DateTime? guncellemeBitis = null)
     {
         sayfa = Math.Max(1, sayfa);
         sayfaBoyutu = Math.Clamp(sayfaBoyutu, 1, 50);
-        return await servis.ListeleAsync(sayfa, sayfaBoyutu, q, durum);
+        return await servis.ListeleAsync(
+            sayfa, sayfaBoyutu, q, durum, guncellemeBaslangic, guncellemeBitis);
     }
 
     [HttpGet("{id:int}")]
