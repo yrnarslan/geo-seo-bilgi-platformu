@@ -34,12 +34,16 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// CORS Next.js için
+// CORS: izinli adresler ayardan okunur (Cors:Origins, virgülle ayrılmış).
+// Ayar yoksa yalnızca yerel geliştirme adresi izinlidir.
+var izinliOriginler = (builder.Configuration["Cors:Origins"] ?? "http://localhost:3000")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendIzinVer", policy =>
     {
-        policy.WithOrigins("http://localhost:3000")   // canlıda gerçek alan adı olacak
+        policy.WithOrigins(izinliOriginler)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
@@ -92,7 +96,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// app.UseHttpsRedirection();  Geliştirmede kapalı, canlıda açılacak
+// app.UseHttpsRedirection();  Hosting tarafında HTTPS etkinleşince açılabilir
 
 app.UseCors("FrontendIzinVer");
 
