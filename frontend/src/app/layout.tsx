@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     locale: "tr_TR",
     type: "website",
   },
+  verification: {
+    google: "pXESAAJjmiRNg_LuThcM7XRlk_EZt0H5LAnYBywFSfo",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
