@@ -123,9 +123,14 @@ function duzelt(metin: string): string {
   return t.charAt(0).toLocaleUpperCase("tr-TR") + t.slice(1);
 }
 
-const girdi = "mt-1 w-full rounded border px-3 py-2 text-sm";
-const etiketSinifi = "block text-sm font-medium";
-const kutu = "mt-8 rounded-lg border p-5";
+const girdi =
+  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600";
+const etiketSinifi = "block text-sm font-medium text-slate-800";
+const kutu =
+  "mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6";
+const altKutu = "mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4";
+const ikincilDugme =
+  "rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50";
 
 function SecimListesi({
   baslik,
@@ -140,14 +145,18 @@ function SecimListesi({
 }) {
   return (
     <fieldset className="mt-5">
-      <legend className="text-sm font-medium">{baslik}</legend>
+      <legend className="text-sm font-medium text-slate-800">{baslik}</legend>
       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
         {secenekler.map((s) => (
-          <label key={s.id} className="flex items-center gap-2 text-sm">
+          <label
+            key={s.id}
+            className="flex items-center gap-2 text-sm text-slate-700"
+          >
             <input
               type="checkbox"
               checked={secili.includes(s.id)}
               onChange={() => onToggle(s.id)}
+              className="h-4 w-4 accent-blue-700"
             />
             {s.ad}
           </label>
@@ -301,26 +310,26 @@ export default function MakaleFormu({
 
   if (!secenekler) {
     return hata ? (
-      <p role="alert" className="mt-6 text-sm text-red-700">
+      <p role="alert" className="text-sm text-red-700">
         {hata}
       </p>
     ) : (
-      <p className="mt-6">Yükleniyor...</p>
+      <p className="text-slate-600">Yükleniyor...</p>
     );
   }
 
   return (
-    <form onSubmit={gonder} className="mt-6">
+    <form onSubmit={gonder}>
       {hata && (
         <p
           role="alert"
-          className="mb-4 rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+          className="mb-4 rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800"
         >
           {hata}
         </p>
       )}
 
-      <section className={kutu.replace("mt-8", "mt-0")}>
+      <section className={kutu.replace("mt-6", "mt-0")}>
         <h2 className="text-lg font-semibold">Temel bilgiler</h2>
 
         <div className="mt-4">
@@ -339,7 +348,7 @@ export default function MakaleFormu({
 
         <div className="mt-4">
           <label htmlFor="slug" className={etiketSinifi}>
-            Adres (slug)
+            Adres
           </label>
           <input
             id="slug"
@@ -348,15 +357,14 @@ export default function MakaleFormu({
             onChange={(e) => ayarla("slug", e.target.value)}
             className={girdi}
           />
-          <p className="mt-1 text-xs text-gray-500">
-            Boş bırakırsan başlıktan üretilir. Düzenlerken boş bırakırsan mevcut
-            adres korunur.
+          <p className="mt-1 text-xs text-slate-500">
+            Boş bırakırsan başlıktan üretilir.
           </p>
         </div>
 
         <div className="mt-4">
           <label htmlFor="ozet" className={etiketSinifi}>
-            Özet * (en fazla 600 karakter)
+            Özet *
           </label>
           <textarea
             id="ozet"
@@ -421,7 +429,7 @@ export default function MakaleFormu({
               }
               className={girdi}
             >
-              <option value="taslak">Taslak (sitede görünmez)</option>
+              <option value="taslak">Taslak</option>
               <option value="yayinda">Yayında</option>
             </select>
           </div>
@@ -436,8 +444,8 @@ export default function MakaleFormu({
               onChange={(e) => ayarla("yayinTarihi", e.target.value)}
               className={girdi}
             />
-            <p className="mt-1 text-xs text-gray-500">
-              Boş ve durum Yayında ise şimdiki zaman atanır.
+            <p className="mt-1 text-xs text-slate-500">
+              Boşsa ve durum Yayında ise şimdiki zaman atanır.
             </p>
           </div>
         </div>
@@ -446,7 +454,7 @@ export default function MakaleFormu({
       <section className={kutu}>
         <h2 className="text-lg font-semibold">İçerik</h2>
         <label htmlFor="icerik" className={`${etiketSinifi} mt-4`}>
-          Makale içeriği * (Markdown: ## Başlık, **kalın**, - liste)
+          Makale içeriği *
         </label>
         <textarea
           id="icerik"
@@ -454,6 +462,7 @@ export default function MakaleFormu({
           rows={16}
           value={f.icerik}
           onChange={(e) => ayarla("icerik", e.target.value)}
+          placeholder="Markdown ile yazabilirsiniz: ## Başlık, **kalın**, - liste"
           className={`${girdi} font-mono`}
         />
       </section>
@@ -462,7 +471,7 @@ export default function MakaleFormu({
         <h2 className="text-lg font-semibold">SEO</h2>
         <div className="mt-4">
           <label htmlFor="seoBaslik" className={etiketSinifi}>
-            SEO başlığı (en fazla 120 karakter)
+            SEO başlığı
           </label>
           <input
             id="seoBaslik"
@@ -474,7 +483,7 @@ export default function MakaleFormu({
         </div>
         <div className="mt-4">
           <label htmlFor="seoAciklama" className={etiketSinifi}>
-            SEO açıklaması (en fazla 320 karakter)
+            SEO açıklaması
           </label>
           <textarea
             id="seoAciklama"
@@ -487,7 +496,7 @@ export default function MakaleFormu({
         </div>
         <div className="mt-4">
           <label htmlFor="kapak" className={etiketSinifi}>
-            Kapak görseli (adres)
+            Kapak görseli
           </label>
           <input
             id="kapak"
@@ -527,16 +536,16 @@ export default function MakaleFormu({
                 sss: [...o.sss, { soru: "", cevap: "" }],
               }))
             }
-            className="rounded border px-3 py-1 text-sm"
+            className={ikincilDugme}
           >
             Soru ekle
           </button>
         </div>
         {f.sss.length === 0 && (
-          <p className="mt-3 text-sm text-gray-500">Henüz soru eklenmedi.</p>
+          <p className="mt-3 text-sm text-slate-500">Henüz soru eklenmedi.</p>
         )}
         {f.sss.map((s, i) => (
-          <div key={i} className="mt-4 rounded border p-3">
+          <div key={i} className={altKutu}>
             <label htmlFor={`soru-${i}`} className={etiketSinifi}>
               Soru {i + 1}
             </label>
@@ -561,7 +570,7 @@ export default function MakaleFormu({
               onClick={() =>
                 setF((o) => ({ ...o, sss: o.sss.filter((_, j) => j !== i) }))
               }
-              className="mt-2 text-sm text-red-700 hover:underline"
+              className="mt-2 text-sm font-medium text-red-700 hover:underline"
             >
               Bu soruyu sil
             </button>
@@ -583,7 +592,7 @@ export default function MakaleFormu({
                 ],
               }))
             }
-            className="rounded border px-3 py-1 text-sm"
+            className={ikincilDugme}
           >
             Kod örneği ekle
           </button>
@@ -600,12 +609,12 @@ export default function MakaleFormu({
           <option value="bash" />
         </datalist>
         {f.kodOrnekleri.length === 0 && (
-          <p className="mt-3 text-sm text-gray-500">
+          <p className="mt-3 text-sm text-slate-500">
             Henüz kod örneği eklenmedi.
           </p>
         )}
         {f.kodOrnekleri.map((k, i) => (
-          <div key={i} className="mt-4 rounded border p-3">
+          <div key={i} className={altKutu}>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label htmlFor={`dil-${i}`} className={etiketSinifi}>
@@ -621,12 +630,13 @@ export default function MakaleFormu({
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor={`kbaslik-${i}`} className={etiketSinifi}>
-                  Başlık * (örn. dosya adı)
+                  Başlık *
                 </label>
                 <input
                   id={`kbaslik-${i}`}
                   value={k.baslik}
                   onChange={(e) => kodDegistir(i, "baslik", e.target.value)}
+                  placeholder="Örn. page.tsx"
                   className={girdi}
                 />
               </div>
@@ -658,7 +668,7 @@ export default function MakaleFormu({
                   kodOrnekleri: o.kodOrnekleri.filter((_, j) => j !== i),
                 }))
               }
-              className="mt-2 text-sm text-red-700 hover:underline"
+              className="mt-2 text-sm font-medium text-red-700 hover:underline"
             >
               Bu kod örneğini sil
             </button>
@@ -670,11 +680,14 @@ export default function MakaleFormu({
         <button
           type="submit"
           disabled={kaydediliyor}
-          className="rounded bg-gray-900 px-5 py-2 text-white disabled:opacity-60"
+          className="rounded-lg bg-blue-700 px-6 py-2.5 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
         >
           {kaydediliyor ? "Kaydediliyor..." : "Kaydet"}
         </button>
-        <Link href="/admin" className="rounded border px-5 py-2">
+        <Link
+          href="/admin"
+          className="rounded-lg border border-slate-300 bg-white px-6 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
           İptal
         </Link>
       </div>
