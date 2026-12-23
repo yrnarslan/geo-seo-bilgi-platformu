@@ -1,5 +1,5 @@
 import { apiGet } from "@/lib/api";
-import { SITE_URL } from "@/lib/site";
+import { SITE_ADI, SITE_URL } from "@/lib/site";
 import type { Konu, MakaleListe, SayfaliSonuc, Terim } from "@/lib/types";
 
 export const revalidate = 60;
@@ -34,14 +34,14 @@ export async function GET() {
     ]);
 
     const satirlar: string[] = [
-      "# Bilgi Platformu",
+      `# ${SITE_ADI}`,
       "",
-      "> Web, SEO ve yazılım üzerine kısa ve net bilgi makaleleri, sıkça sorulan sorular ve terim sözlüğü. İçerikler Türkçedir.",
+      `> ${SITE_ADI}: web, SEO ve yazılım üzerine kısa ve net bilgi makaleleri, sıkça sorulan sorular ve terim sözlüğü. İçerikler Türkçedir.`,
       "",
       "## Konular",
       ...(konular ?? []).map(
         (k) =>
-          `- [${k.ad}](${SITE_URL}/konu/${k.slug})${
+          `- [${k.ad}](${SITE_URL}/konular/${k.slug})${
             k.aciklama ? `: ${tekSatir(k.aciklama)}` : ""
           }`
       ),

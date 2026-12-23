@@ -14,6 +14,16 @@ type SitemapVeri = {
   etiketler: SitemapOge[];
 };
 
+// İçerikten bağımsız, sabit sayfalar
+const SABIT_SAYFALAR: { yol: string; priority: number }[] = [
+  { yol: "/sozluk", priority: 0.7 },
+  { yol: "/makaleler", priority: 0.8 },
+  { yol: "/konular", priority: 0.7 },
+  { yol: "/etiketler", priority: 0.5 },
+  { yol: "/yazarlar", priority: 0.5 },
+  { yol: "/hakkimizda", priority: 0.3 },
+];
+
 function girdiler(
   liste: SitemapOge[],
   yol: string,
@@ -37,7 +47,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     veri = null;
   }
 
-  if (!veri) return [{ url: SITE_URL, priority: 1 }];
+  const sabit: MetadataRoute.Sitemap = SABIT_SAYFALAR.map((s) => ({
+    url: `${SITE_URL}${s.yol}`,
+    priority: s.priority,
+  }));
+
+  if (!veri) return [{ url: SITE_URL, priority: 1 }, ...sabit];
 
   const zamanlar = [...veri.makaleler, ...veri.terimler].map((o) =>
     new Date(o.guncellemeTarihi).getTime()
@@ -46,11 +61,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: SITE_URL, lastModified: enSon, priority: 1 },
-    { url: `${SITE_URL}/sozluk`, lastModified: enSon, priority: 0.7 },
+    ...SABIT_SAYFALAR.map((s) => ({
+      url: `${SITE_URL}${s.yol}`,
+      lastModified: s.yol === "/hakkimizda" ? undefined : enSon,
+      priority: s.priority,
+    })),
     ...girdiler(veri.makaleler, "makaleler", 0.8),
-    ...girdiler(veri.konular, "konu", 0.6),
+    ...girdiler(veri.konular, "konular", 0.6),
     ...girdiler(veri.terimler, "sozluk", 0.6),
-    ...girdiler(veri.yazarlar, "yazar", 0.4),
-    ...girdiler(veri.etiketler, "etiket", 0.4),
+    ...girdiler(veri.yazarlar, "yazarlar", 0.4),
+    ...girdiler(veri.etiketler, "etiketler", 0.4),
   ];
 }

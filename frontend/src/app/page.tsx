@@ -1,44 +1,95 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import AnaSayfaHero from "@/components/AnaSayfaHero";
 import MakaleKarti from "@/components/MakaleKarti";
 import { apiGet } from "@/lib/api";
-import { SITE_URL } from "@/lib/site";
-import type { MakaleListe, SayfaliSonuc } from "@/lib/types";
+import { SITE_ACIKLAMA, SITE_ADI, SITE_URL } from "@/lib/site";
+import type {
+  Etiket,
+  Konu,
+  MakaleListe,
+  SayfaliSonuc,
+  Terim,
+  Yazar,
+} from "@/lib/types";
 
 export const revalidate = 60;
 
-const ACIKLAMA =
-  "Web, SEO ve yazılım üzerine kısa ve net bilgi makaleleri, sıkça sorulan sorular ve terim sözlüğü.";
-
 export const metadata: Metadata = {
-  title: { absolute: "Bilgi Platformu | Web, SEO ve Yazılım Bilgi Makaleleri" },
-  description: ACIKLAMA,
+  title: { absolute: `${SITE_ADI} | Web, SEO ve Yazılım Bilgi Makaleleri` },
+  description: SITE_ACIKLAMA,
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Bilgi Platformu",
-    description: ACIKLAMA,
+    title: SITE_ADI,
+    description: SITE_ACIKLAMA,
     url: "/",
     type: "website",
   },
 };
 
-export default async function Home() {
-  const veri = await apiGet<SayfaliSonuc<MakaleListe>>(
-    "/api/makaleler?sayfaBoyutu=10",
-    { tags: ["makaleler"] }
+const KAP = "mx-auto w-full max-w-[96rem] px-4 sm:px-6";
+// Konu, makale ve yazar bölümleri aynı ızgarayı kullanır, kenarlar hizalanır
+const IZGARA = "mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3";
+
+function BolumBasligi({
+  baslik,
+  href,
+  linkAd,
+}: {
+  baslik: string;
+  href: string;
+  linkAd: string;
+}) {
+  return (
+    <div className="flex items-end justify-between gap-4">
+      <h2 className="border-l-4 border-accent-400 pl-3 text-xl font-bold sm:text-2xl">
+        {baslik}
+      </h2>
+      <Link
+        href={href}
+        className="whitespace-nowrap text-sm font-semibold text-[#b45309] hover:underline"
+      >
+        {linkAd} →
+      </Link>
+    </div>
   );
-  const makaleler = veri?.ogeler ?? [];
+}
+
+export default async function Home() {
+  const [makalelerVeri, konular, terimler, etiketler, yazarlar] =
+    await Promise.all([
+      apiGet<SayfaliSonuc<MakaleListe>>("/api/makaleler?sayfaBoyutu=6", {
+        tags: ["makaleler"],
+      }),
+      apiGet<Konu[]>("/api/konular", { tags: ["konular"] }),
+      apiGet<Terim[]>("/api/terimler", { tags: ["terimler"] }),
+      apiGet<Etiket[]>("/api/etiketler", { tags: ["etiketler"] }),
+      apiGet<Yazar[]>("/api/yazarlar", { tags: ["yazarlar"] }),
+    ]);
+
+  const makaleler = makalelerVeri?.ogeler ?? [];
+  const oneCikanKonular = [...(konular ?? [])]
+    .sort((a, b) => b.makaleSayisi - a.makaleSayisi)
+    .slice(0, 3);
+  const terimListe = (terimler ?? []).slice(0, 12);
+  const populerEtiketler = [...(etiketler ?? [])]
+    .sort((a, b) => b.makaleSayisi - a.makaleSayisi)
+    .slice(0, 12);
+  const yazarListe = [...(yazarlar ?? [])]
+    .sort((a, b) => b.makaleSayisi - a.makaleSayisi)
+    .slice(0, 6);
 
   const webSite = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Bilgi Platformu",
+    name: SITE_ADI,
     url: SITE_URL,
-    description: ACIKLAMA,
+    description: SITE_ACIKLAMA,
     inLanguage: "tr",
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -46,20 +97,140 @@ export default async function Home() {
         }}
       />
 
-      <h1 className="text-3xl font-bold">Bilgi Platformu</h1>
-      <p className="mt-2 text-gray-600">
-        Web, SEO ve yazılım üzerine kısa ve net bilgi makaleleri.
-      </p>
+      <AnaSayfaHero populer={terimListe.slice(0, 4)} />
 
-      {makaleler.length === 0 ? (
-        <p className="mt-8 text-gray-600">Henüz yayınlanmış makale yok.</p>
-      ) : (
-        <ul className="mt-8 space-y-6">
-          {makaleler.map((m) => (
-            <MakaleKarti key={m.slug} m={m} />
-          ))}
-        </ul>
-      )}
+      <div className={`${KAP} space-y-14 py-10`}>
+        {oneCikanKonular.length > 0 && (
+          <section>
+            <BolumBasligi
+              baslik="Öne çıkan konular"
+              href="/konular"
+              linkAd="Tüm konular"
+            />
+            <ul className={IZGARA}>
+              {oneCikanKonular.map((k) => (
+                <li key={k.slug}>
+                  <Link
+                    href={`/konular/${k.slug}`}
+                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                  >
+                    <h3 className="text-lg font-semibold text-blue-900 group-hover:underline">
+                      {k.ad}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-600">
+                      {k.makaleSayisi} makale
+                    </p>
+                    {k.aciklama && (
+                      <p className="mt-3 flex-1 text-sm leading-6 text-slate-700">
+                        {k.aciklama}
+                      </p>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section>
+          <BolumBasligi
+            baslik="Son makaleler"
+            href="/makaleler"
+            linkAd="Tüm makaleler"
+          />
+          {makaleler.length === 0 ? (
+            <p className="mt-5 text-slate-600">Henüz yayınlanmış makale yok.</p>
+          ) : (
+            <ul className={IZGARA}>
+              {makaleler.map((m) => (
+                <MakaleKarti key={m.slug} m={m} baslik="h3" />
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {terimListe.length > 0 && (
+          <section>
+            <BolumBasligi
+              baslik="Sözlükten terimleri keşfet"
+              href="/sozluk"
+              linkAd="Sözlük"
+            />
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {terimListe.map((t) => (
+                <li key={t.slug}>
+                  <Link
+                    href={`/sozluk/${t.slug}`}
+                    className="inline-block rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-sm font-medium text-blue-900 hover:bg-blue-100"
+                  >
+                    {t.ad}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {populerEtiketler.length > 0 && (
+          <section>
+            <BolumBasligi
+              baslik="Popüler etiketler"
+              href="/etiketler"
+              linkAd="Tüm etiketler"
+            />
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {populerEtiketler.map((e) => (
+                <li key={e.slug}>
+                  <Link
+                    href={`/etiketler/${e.slug}`}
+                    className="inline-block rounded-full bg-blue-50 px-3.5 py-1.5 text-sm font-medium text-blue-900 hover:bg-blue-100"
+                  >
+                    #{e.ad}
+                    <span className="ml-1.5 text-xs text-slate-600">
+                      {e.makaleSayisi}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {yazarListe.length > 0 && (
+          <section>
+            <BolumBasligi
+              baslik="Yazarlar"
+              href="/yazarlar"
+              linkAd="Tüm yazarlar"
+            />
+            <ul className={IZGARA}>
+              {yazarListe.map((y) => (
+                <li key={y.slug}>
+                  <Link
+                    href={`/yazarlar/${y.slug}`}
+                    className="flex h-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-900"
+                    >
+                      {y.ad.charAt(0).toLocaleUpperCase("tr-TR")}
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-blue-900">
+                        {y.ad}
+                      </span>
+                      <span className="block text-sm text-slate-600">
+                        {y.makaleSayisi} makale
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

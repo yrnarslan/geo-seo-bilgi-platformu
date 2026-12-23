@@ -3,16 +3,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import { apiGet } from "@/lib/api";
-import { SITE_URL } from "@/lib/site";
+import { SITE_ADI, SITE_URL } from "@/lib/site";
 import type { MakaleDetay } from "@/lib/types";
 
 export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 
+const KART = "rounded-xl border border-slate-200 bg-white p-6 shadow-sm";
+
 function getMakale(slug: string) {
-    return apiGet<MakaleDetay>(`/api/makaleler/${encodeURIComponent(slug)}`, {
+  return apiGet<MakaleDetay>(`/api/makaleler/${encodeURIComponent(slug)}`, {
     tags: ["makaleler", `makale-${slug}`],
+  });
+}
+
+function tarih(iso: string) {
+  return new Date(iso).toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
   });
 }
 
@@ -75,11 +85,11 @@ export default async function MakalePage({ params }: Props) {
       author: {
         "@type": "Person",
         name: m.yazar.ad,
-        url: `${SITE_URL}/yazar/${m.yazar.slug}`,
+        url: `${SITE_URL}/yazarlar/${m.yazar.slug}`,
       },
       publisher: {
         "@type": "Organization",
-        name: "Bilgi Platformu",
+        name: SITE_ADI,
         url: SITE_URL,
       },
       ...(m.kapakGorseli ? { image: m.kapakGorseli } : {}),
@@ -92,7 +102,7 @@ export default async function MakalePage({ params }: Props) {
           "@type": "ListItem",
           position: 2,
           name: m.konu.ad,
-          item: `${SITE_URL}/konu/${m.konu.slug}`,
+          item: `${SITE_URL}/konular/${m.konu.slug}`,
         },
         { "@type": "ListItem", position: 3, name: m.baslik, item: url },
       ],
@@ -116,64 +126,83 @@ export default async function MakalePage({ params }: Props) {
   }).replace(/</g, "\\u003c");
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto w-full max-w-[96rem] px-4 py-10 sm:px-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd }}
       />
 
-      <nav aria-label="Breadcrumb" className="text-sm text-gray-600">
-        <Link href="/" className="hover:underline">
-          Ana Sayfa
-        </Link>
-        {" / "}
-        <Link href={`/konu/${m.konu.slug}`} className="hover:underline">
-          {m.konu.ad}
-        </Link>
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <li>
+            <Link href="/" className="hover:underline">
+              Ana Sayfa
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href={`/konular/${m.konu.slug}`} className="hover:underline">
+              {m.konu.ad}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="min-w-0 truncate text-slate-800">
+            {m.baslik}
+          </li>
+        </ol>
       </nav>
 
-      <article className="mt-6">
+      <article className="mt-5">
         <header>
-          <h1 className="text-3xl font-bold">{m.baslik}</h1>
-          <p className="mt-3 text-sm text-gray-600">
-            <Link href={`/yazar/${m.yazar.slug}`} className="hover:underline">
+          <h1 className="border-l-4 border-accent-400 pl-3 text-2xl font-bold leading-tight sm:text-3xl">
+            {m.baslik}
+          </h1>
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+            <Link
+              href={`/yazarlar/${m.yazar.slug}`}
+              className="font-medium text-blue-800 hover:underline"
+            >
               {m.yazar.ad}
             </Link>
-            {" · "}
-            <time dateTime={m.yayinTarihi}>
-              {new Date(m.yayinTarihi).toLocaleDateString("tr-TR")}
-            </time>
-            {" · Güncelleme: "}
-            <time dateTime={m.guncellemeTarihi}>
-              {new Date(m.guncellemeTarihi).toLocaleDateString("tr-TR")}
-            </time>
-            {` · ${m.okumaSuresiDk} dk okuma`}
+            <span aria-hidden="true">·</span>
+            <time dateTime={m.yayinTarihi}>{tarih(m.yayinTarihi)}</time>
+            <span aria-hidden="true">·</span>
+            <span>
+              Güncelleme:{" "}
+              <time dateTime={m.guncellemeTarihi}>
+                {tarih(m.guncellemeTarihi)}
+              </time>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{m.okumaSuresiDk} dk okuma</span>
           </p>
         </header>
 
-        <section className="mt-6 rounded-lg border-l-4 border-blue-600 bg-blue-50 p-4">
-          <p className="text-sm font-semibold">Kısaca</p>
-          <p className="mt-1 text-gray-800">{m.ozet}</p>
+        <section className="mt-6 rounded-xl border border-blue-100 bg-blue-50 p-5">
+          <p className="text-sm font-semibold text-blue-900">Kısaca</p>
+          <p className="mt-1 leading-7 text-slate-800">{m.ozet}</p>
         </section>
 
-        <div className="mt-6 [&_a]:text-blue-700 [&_a]:underline [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-xl [&_h3]:font-semibold [&_li]:mt-1 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-3 [&_p]:leading-7 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
+        <div
+          className={`${KART} mt-6 text-base text-slate-800 sm:p-8 [&>:first-child]:mt-0 [&_a]:text-blue-800 [&_a]:underline [&_code]:font-mono [&_code]:text-[0.9em] [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:mt-1.5 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mt-3 [&_p]:leading-7 [&_pre]:mt-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-slate-900 [&_pre]:p-4 [&_pre]:text-sm [&_pre]:text-slate-100 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6`}
+        >
           <ReactMarkdown>{m.icerik}</ReactMarkdown>
         </div>
 
         {m.kodOrnekleri.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-2xl font-semibold">Kod örnekleri</h2>
+          <section className={`${KART} mt-6`}>
+            <h2 className="text-xl font-semibold">Kod örnekleri</h2>
             {m.kodOrnekleri.map((k, i) => (
               <figure key={i} className="mt-4">
                 {k.baslik && (
-                  <figcaption className="font-mono text-sm text-gray-700">
+                  <figcaption className="font-mono text-sm text-slate-700">
                     {k.baslik}
                   </figcaption>
                 )}
                 {k.aciklama && (
-                  <p className="mt-1 text-sm text-gray-600">{k.aciklama}</p>
+                  <p className="mt-1 text-sm text-slate-600">{k.aciklama}</p>
                 )}
-                <pre className="mt-2 overflow-x-auto rounded-lg bg-gray-900 p-4 text-sm text-gray-100">
+                <pre className="mt-2 overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm text-slate-100">
                   <code className={`language-${k.dil}`}>{k.kod}</code>
                 </pre>
               </figure>
@@ -182,48 +211,56 @@ export default async function MakalePage({ params }: Props) {
         )}
 
         {m.sss.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-2xl font-semibold">Sıkça sorulan sorular</h2>
-            <div className="mt-4 space-y-5">
+          <section className={`${KART} mt-6`}>
+            <h2 className="text-xl font-semibold">Sıkça sorulan sorular</h2>
+            <div className="mt-4 divide-y divide-slate-200">
               {m.sss.map((s, i) => (
-                <div key={i}>
-                  <h3 className="text-lg font-semibold">{s.soru}</h3>
-                  <p className="mt-1 leading-7 text-gray-800">{s.cevap}</p>
+                <div key={i} className="py-4 first:pt-0 last:pb-0">
+                  <h3 className="text-base font-semibold">{s.soru}</h3>
+                  <p className="mt-2 leading-7 text-slate-800">{s.cevap}</p>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {m.terimler.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-2xl font-semibold">Bu yazıdaki terimler</h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {m.terimler.map((t) => (
-                <li key={t.slug}>
-                  <Link
-                    href={`/sozluk/${t.slug}`}
-                    className="rounded-full border px-3 py-1 text-sm hover:bg-gray-100"
-                  >
-                    {t.ad}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {(m.terimler.length > 0 || m.etiketler.length > 0) && (
+          <footer className={`${KART} mt-6 space-y-3 text-sm`}>
+            {m.terimler.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="font-medium text-slate-700">Terimler:</span>
+                <ul className="flex flex-wrap gap-2">
+                  {m.terimler.map((t) => (
+                    <li key={t.slug}>
+                      <Link
+                        href={`/sozluk/${t.slug}`}
+                        className="inline-block rounded-full border border-blue-200 bg-white px-3 py-1 font-medium text-blue-900 hover:bg-blue-100"
+                      >
+                        {t.ad}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-        {m.etiketler.length > 0 && (
-          <footer className="mt-8 text-sm text-gray-600">
-            Etiketler:{" "}
-            {m.etiketler.map((e, i) => (
-              <span key={e.slug}>
-                {i > 0 && ", "}
-                <Link href={`/etiket/${e.slug}`} className="hover:underline">
-                  #{e.ad}
-                </Link>
-              </span>
-            ))}
+            {m.etiketler.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <span className="font-medium text-slate-700">Etiketler:</span>
+                <ul className="flex flex-wrap gap-2">
+                  {m.etiketler.map((e) => (
+                    <li key={e.slug}>
+                      <Link
+                        href={`/etiketler/${e.slug}`}
+                        className="inline-block rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-900 hover:bg-blue-100"
+                      >
+                        #{e.ad}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </footer>
         )}
       </article>

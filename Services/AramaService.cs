@@ -9,6 +9,11 @@ public class AramaService : IAramaService
     private const string Yayinda = "yayinda";
     private const int GrupLimiti = 10;
 
+    // Veritabanı Türkçe karşılaştırma kuralıyla (Turkish_CI_AS) kurulu olduğu için
+    // "api" ile "API" eşleşmiyordu (Türkçede I harfinin küçüğü ı'dır).
+    // Arama sorgularında büyük/küçük harf ve aksan duyarsız bu kural kullanılır.
+    private const string Karsilastirma = "Latin1_General_100_CI_AI";
+
     private readonly AppDbContext _context;
 
     public AramaService(AppDbContext context)
@@ -35,7 +40,9 @@ public class AramaService : IAramaService
     {
         var sorgu = _context.Makales.AsNoTracking()
             .Where(m => m.Durum == Yayinda &&
-                        (m.Baslik.Contains(aranan) || m.Ozet.Contains(aranan) || m.Icerik.Contains(aranan)));
+                        (EF.Functions.Collate(m.Baslik, Karsilastirma).Contains(aranan) ||
+                         EF.Functions.Collate(m.Ozet, Karsilastirma).Contains(aranan) ||
+                         EF.Functions.Collate(m.Icerik, Karsilastirma).Contains(aranan)));
 
         var toplam = await sorgu.CountAsync();
 
@@ -63,7 +70,8 @@ public class AramaService : IAramaService
     private async Task<AramaGrubu<TerimListeDto>> AraTerimAsync(string aranan)
     {
         var sorgu = _context.Terims.AsNoTracking()
-            .Where(t => t.Ad.Contains(aranan) || t.KisaTanim.Contains(aranan));
+            .Where(t => EF.Functions.Collate(t.Ad, Karsilastirma).Contains(aranan) ||
+                        EF.Functions.Collate(t.KisaTanim, Karsilastirma).Contains(aranan));
 
         var toplam = await sorgu.CountAsync();
 
@@ -79,8 +87,9 @@ public class AramaService : IAramaService
     private async Task<AramaGrubu<KonuListeDto>> AraKonuAsync(string aranan)
     {
         var sorgu = _context.Konus.AsNoTracking()
-            .Where(k => k.Ad.Contains(aranan) ||
-                        (k.Aciklama != null && k.Aciklama.Contains(aranan)));
+            .Where(k => EF.Functions.Collate(k.Ad, Karsilastirma).Contains(aranan) ||
+                        (k.Aciklama != null &&
+                         EF.Functions.Collate(k.Aciklama, Karsilastirma).Contains(aranan)));
 
         var toplam = await sorgu.CountAsync();
 
@@ -100,7 +109,7 @@ public class AramaService : IAramaService
     {
         // Yazarlar listesindeki kural: yalnızca yayında makalesi olan yazarlar
         var sorgu = _context.Yazars.AsNoTracking()
-            .Where(y => y.ProfilAdi.Contains(aranan) &&
+            .Where(y => EF.Functions.Collate(y.ProfilAdi, Karsilastirma).Contains(aranan) &&
                         y.Makales.Any(m => m.Durum == Yayinda));
 
         var toplam = await sorgu.CountAsync();
