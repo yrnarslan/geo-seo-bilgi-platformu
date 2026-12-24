@@ -11,6 +11,7 @@ export const revalidate = 60;
 type Props = { params: Promise<{ slug: string }> };
 
 const KART = "rounded-xl border border-slate-200 bg-white p-6 shadow-sm";
+const OG_GORSEL = `${SITE_URL}/og-image.png`;
 
 function getMakale(slug: string) {
   return apiGet<MakaleDetay>(`/api/makaleler/${encodeURIComponent(slug)}`, {
@@ -24,6 +25,12 @@ function tarih(iso: string) {
     month: "long",
     year: "numeric",
   });
+}
+
+// API saat dilimsiz tarih döndürüyor (UTC); şema ve meta için "Z" ekler,
+// saniyeden sonraki kesirleri atar.
+function utc(iso: string) {
+  return /(?:Z|[+-]\d{2}:\d{2})$/i.test(iso) ? iso : `${iso.slice(0, 19)}Z`;
 }
 
 export async function generateStaticParams() {
@@ -46,6 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${SITE_URL}/makaleler/${m.slug}`;
   const baslik = m.seoBaslik ?? m.baslik;
   const aciklama = m.seoAciklama ?? m.ozet;
+  const gorsel = m.kapakGorseli ?? OG_GORSEL;
 
   return {
     title: baslik,
@@ -56,9 +64,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       title: baslik,
       description: aciklama,
-      publishedTime: m.yayinTarihi,
-      modifiedTime: m.guncellemeTarihi,
+      publishedTime: utc(m.yayinTarihi),
+      modifiedTime: utc(m.guncellemeTarihi),
       authors: [m.yazar.ad],
+      images: [{ url: gorsel }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: baslik,
+      description: aciklama,
+      images: [gorsel],
     },
   };
 }
@@ -76,8 +91,8 @@ export default async function MakalePage({ params }: Props) {
       "@id": `${url}#article`,
       headline: m.baslik,
       description: m.seoAciklama ?? m.ozet,
-      datePublished: m.yayinTarihi,
-      dateModified: m.guncellemeTarihi,
+      datePublished: utc(m.yayinTarihi),
+      dateModified: utc(m.guncellemeTarihi),
       inLanguage: "tr",
       mainEntityOfPage: url,
       articleSection: m.konu.ad,
@@ -92,7 +107,7 @@ export default async function MakalePage({ params }: Props) {
         name: SITE_ADI,
         url: SITE_URL,
       },
-      ...(m.kapakGorseli ? { image: m.kapakGorseli } : {}),
+      image: m.kapakGorseli ?? OG_GORSEL,
     },
     {
       "@type": "BreadcrumbList",
@@ -165,11 +180,11 @@ export default async function MakalePage({ params }: Props) {
               {m.yazar.ad}
             </Link>
             <span aria-hidden="true">·</span>
-            <time dateTime={m.yayinTarihi}>{tarih(m.yayinTarihi)}</time>
+            <time dateTime={utc(m.yayinTarihi)}>{tarih(m.yayinTarihi)}</time>
             <span aria-hidden="true">·</span>
             <span>
               Güncelleme:{" "}
-              <time dateTime={m.guncellemeTarihi}>
+              <time dateTime={utc(m.guncellemeTarihi)}>
                 {tarih(m.guncellemeTarihi)}
               </time>
             </span>

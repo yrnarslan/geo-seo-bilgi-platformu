@@ -19,6 +19,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
 });
 
+const OG_GORSEL = `${SITE_URL}/og-image.png`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -30,6 +32,11 @@ export const metadata: Metadata = {
     siteName: SITE_ADI,
     locale: "tr_TR",
     type: "website",
+    images: [{ url: OG_GORSEL, width: 1200, height: 630, alt: SITE_ADI }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [OG_GORSEL],
   },
   verification: {
     google: "pXESAAJjmiRNg_LuThcM7XRlk_EZt0H5LAnYBywFSfo",
