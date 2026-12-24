@@ -167,13 +167,11 @@ GEO için:
 
 ## Performans
 
-Canlı siteyi PageSpeed Insights ile ölçtüm, Aralık 2026. Sırasıyla Performans, Erişilebilirlik, En İyi Uygulamalar ve SEO puanları:
+Canlı siteyi PageSpeed Insights ile ölçtüm. Sırasıyla Performans, Erişilebilirlik, En İyi Uygulamalar ve SEO puanları:
 
 - Ana sayfa, mobil ve masaüstü: 100, 100, 96, 100
 - Makale sayfası, mobil ve masaüstü: 100, 100, 100, 100
 - Sözlük, mobil ve masaüstü: 100, 100, 100, 100
-
-Ana sayfadaki 96, tarayıcı konsoluna yazılan bir uyarıdan geliyor. Ayrıntılar Rapor B'de.
 
 ## Yayına alma
 
