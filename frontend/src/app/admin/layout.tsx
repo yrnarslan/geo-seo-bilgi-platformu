@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import AdminKoruma from "@/components/admin/AdminKoruma";
+import AdminMenu from "@/components/admin/AdminMenu";
 
 export const metadata: Metadata = {
   title: "Admin Paneli",
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
-  return <AdminKoruma>{children}</AdminKoruma>;
+  return (
+    <AdminKoruma>
+      <AdminMenu />
+      {children}
+    </AdminKoruma>
+  );
 }
