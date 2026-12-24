@@ -43,7 +43,7 @@ export default function AdminEtiketListesi() {
 
     adminFetch<EtiketSatiri[]>(`/api/admin/etiketler?${p}`)
       .then((veri) => {
-        setEtiketler(veri);
+        setEtiketler([...veri].sort((a, b) => b.id - a.id));
         setHata(null);
       })
       .catch((err) => {

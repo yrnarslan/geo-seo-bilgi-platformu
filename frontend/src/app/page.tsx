@@ -246,12 +246,25 @@ export default async function Home() {
                     href={`/yazarlar/${y.slug}`}
                     className="flex h-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:shadow-md"
                   >
-                    <span
-                      aria-hidden="true"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-900"
-                    >
-                      {y.ad.charAt(0).toLocaleUpperCase("tr-TR")}
-                    </span>
+                    {y.profilFotografi ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={y.profilFotografi}
+                        alt=""
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-12 w-12 shrink-0 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-900"
+                      >
+                        {y.ad.charAt(0).toLocaleUpperCase("tr-TR")}
+                      </span>
+                    )}
                     <span>
                       <span className="block font-semibold text-blue-900">
                         {y.ad}

@@ -104,12 +104,14 @@ export default function EtiketFormu({ id }: { id?: number }) {
       <div>
         <label htmlFor="ad" className={ETIKET_SINIFI}>
           Ad
+          <span aria-hidden="true"> *</span>
         </label>
         <input
           id="ad"
           type="text"
           value={ad}
           maxLength={100}
+          aria-required="true"
           onChange={(e) => setAd(e.target.value)}
           className={ALAN}
         />

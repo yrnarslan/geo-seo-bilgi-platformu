@@ -52,6 +52,12 @@ export default async function YazarPage({ params }: Props) {
   const makaleler = sonuc?.ogeler ?? [];
   const url = `${SITE_URL}/yazarlar/${yazar.slug}`;
 
+  const fotoAdresi = yazar.profilFotografi
+    ? yazar.profilFotografi.startsWith("/")
+      ? `${SITE_URL}${yazar.profilFotografi}`
+      : yazar.profilFotografi
+    : null;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -63,7 +69,7 @@ export default async function YazarPage({ params }: Props) {
           "@type": "Person",
           name: yazar.ad,
           url,
-          ...(yazar.profilFotografi ? { image: yazar.profilFotografi } : {}),
+          ...(fotoAdresi ? { image: fotoAdresi } : {}),
         },
       },
       {
@@ -107,12 +113,24 @@ export default async function YazarPage({ params }: Props) {
       </nav>
 
       <div className="mt-5 flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-semibold text-blue-800"
-        >
-          {yazar.ad.charAt(0).toLocaleUpperCase("tr-TR")}
-        </span>
+        {yazar.profilFotografi ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={yazar.profilFotografi}
+            alt={`${yazar.ad} profil fotoğrafı`}
+            width={56}
+            height={56}
+            decoding="async"
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-semibold text-blue-800"
+          >
+            {yazar.ad.charAt(0).toLocaleUpperCase("tr-TR")}
+          </span>
+        )}
         <div>
           <h1 className="border-l-4 border-accent-400 pl-3 text-2xl font-bold sm:text-3xl">
             {yazar.ad}

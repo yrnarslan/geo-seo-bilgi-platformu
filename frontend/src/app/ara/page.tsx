@@ -16,7 +16,12 @@ type KonuSonuc = {
   aciklama?: string | null;
   makaleSayisi?: number;
 };
-type YazarSonuc = { ad: string; slug: string; makaleSayisi?: number };
+type YazarSonuc = {
+  ad: string;
+  slug: string;
+  makaleSayisi?: number;
+  profilFotografi?: string | null;
+};
 type AramaSonucu = {
   sorgu: string;
   toplamSonuc: number;
@@ -279,12 +284,25 @@ export default async function AramaSayfasi({
                       href={`/yazarlar/${y.slug}`}
                       className={`${KUCUK_KART} flex items-center gap-4`}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-900"
-                      >
-                        {y.ad.charAt(0).toLocaleUpperCase("tr-TR")}
-                      </span>
+                      {y.profilFotografi ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={y.profilFotografi}
+                          alt=""
+                          width={48}
+                          height={48}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-12 w-12 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-900"
+                        >
+                          {y.ad.charAt(0).toLocaleUpperCase("tr-TR")}
+                        </span>
+                      )}
                       <span>
                         <h3 className="font-semibold text-blue-900">
                           <Vurgula metin={y.ad} sorgu={q} />
