@@ -79,6 +79,15 @@ export default async function Home() {
     .sort((a, b) => b.makaleSayisi - a.makaleSayisi)
     .slice(0, 6);
 
+  // İstatistik bandı: sayılar mevcut API yanıtlarından gelir
+  const istatistikler = [
+    { ad: "Makale", sayi: makalelerVeri?.toplamKayit ?? 0 },
+    { ad: "Konu", sayi: konular?.length ?? 0 },
+    { ad: "Sözlük terimi", sayi: terimler?.length ?? 0 },
+    { ad: "Etiket", sayi: etiketler?.length ?? 0 },
+    { ad: "Yazar", sayi: yazarlar?.length ?? 0 },
+  ];
+
   const webSite = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -98,6 +107,33 @@ export default async function Home() {
       />
 
       <AnaSayfaHero populer={terimListe.slice(0, 4)} />
+
+      {makalelerVeri && (
+        <section
+          aria-label="Platform istatistikleri"
+          className="border-b border-slate-200 bg-white"
+        >
+          <dl
+            className={`${KAP} grid grid-cols-2 gap-y-4 py-5 sm:grid-cols-5 sm:divide-x sm:divide-slate-200`}
+          >
+            {istatistikler.map((s, i) => (
+              <div
+                key={s.ad}
+                className={`flex flex-col-reverse items-center text-center ${
+                  i === istatistikler.length - 1
+                    ? "col-span-2 sm:col-span-1"
+                    : ""
+                }`}
+              >
+                <dt className="text-sm text-slate-600">{s.ad}</dt>
+                <dd className="text-2xl font-bold text-blue-800">
+                  {s.sayi.toLocaleString("tr-TR")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       <div className={`${KAP} space-y-14 py-10`}>
         {oneCikanKonular.length > 0 && (
